@@ -1,0 +1,7 @@
+.idea/
+build/
+.gradle/
+out
+src/main/resources/launch.txt
+.allure/
+allure-results/

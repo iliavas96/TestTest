@@ -1,0 +1,7 @@
+pluginManagement {
+    repositories {
+        maven { url 'http://binary/artifactory/gradleplugins'; allowInsecureProtocol = true }
+        maven { setUrl("https://binary.alfabank.ru/artifactory/plugins-release"); allowInsecureProtocol = true }
+    }
+}
+rootProject.name = 'aimy-chat-ui-autotests-java'

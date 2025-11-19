@@ -1,0 +1,18 @@
+workflows:
+  - name: Add Code Owners
+    conditions:
+      - or:
+        - destination=master
+        - destination=dev
+    actions:
+      - add-codeowners:
+          auto-unapprove-on-change: true
+          assignment-routing:
+            random: 2
+          rules: |
+            *                       @@codeowners @@java-community
+            devsensei.yaml          @@leads
+
+            Check(@@codeowners >= 1)
+            Check(@@java-community >= 1)
+            Check(@@leads >= 1)

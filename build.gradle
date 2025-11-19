@@ -1,0 +1,173 @@
+buildscript {
+    repositories {
+        maven { url 'https://binary.alfabank.ru/artifactory/public'}
+        maven { url 'https://binary.alfabank.ru/artifactory/gradleplugins'}
+        maven { url 'https://binary.alfabank.ru/artifactory/Autotests'}
+    }
+
+    dependencies {
+        classpath 'ru.alfabank.tests:cucumber-parallel-test-plugin:2.0.0'
+        classpath "io.qameta.allure:io.qameta.allure.gradle.plugin:2.11.2"
+        classpath "org.sonarsource.scanner.gradle:sonarqube-gradle-plugin:2.7"
+        classpath 'ru.alfabank.tests:corp-tests-configurator-plugin:0.2.3'
+    }
+}
+
+repositories {
+    maven { url "https://binary.alfabank.ru/artifactory/public"}
+    maven { url "https://binary.alfabank.ru/artifactory/thirdparty"}
+    maven { url "https://binary.alfabank.ru/artifactory/Autotests"}
+    maven { url "https://binary.alfabank.ru/artifactory/epam-reportportal-cache" }
+}
+
+apply plugin: 'java'
+apply plugin: 'groovy'
+apply plugin: 'idea'
+apply plugin: 'maven-publish'
+apply plugin: 'io.qameta.allure'
+apply plugin: 'ru.alfalab.cucumber-parallel-test'
+apply plugin: 'org.sonarqube'
+apply plugin: 'checkstyle'
+apply plugin: 'ru.alfabank.tests-configurator'
+
+checkstyle {
+    toolVersion "10.12.5"
+    configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")
+}
+
+group = 'ru.alfabank.tests'
+
+description = """aimy-chat-ui-autotests-java"""
+
+generateRunner {
+    glue = ["ru.alfabank.steps", "ru.alfabank.tests.alfasteps", "steps", "akita.steps", "ru.alfabank.hooks"]
+    plugin = ["io.qameta.allure.cucumber7jvm.AllureCucumber7Jvm", "com.epam.reportportal.cucumber.ScenarioReporter"]
+    tags = tag
+}
+
+dependencies {
+    implementation group: 'ru.alfabank.tests', name: 'bank-steps', version: '4.0.23'
+    testImplementation platform("io.qameta.allure:allure-bom:2.24.0")
+    testImplementation "io.qameta.allure:allure-cucumber7-jvm"
+    testImplementation "io.qameta.allure:allure-testng"
+    implementation 'org.java-websocket:Java-WebSocket:1.5.2'
+    implementation 'org.assertj:assertj-core:3.24.2'
+    implementation 'com.jayway.jsonpath:json-path:2.6.0'
+    implementation 'org.slf4j:slf4j-api:2.0.0'
+    implementation 'ch.qos.logback:logback-classic:1.4.11'
+    implementation 'org.aspectj:aspectjweaver:1.9.7'
+    implementation 'com.google.code.gson:gson:2.8.9'
+    implementation platform('org.junit:junit-bom:5.10.0')
+    implementation 'org.junit.jupiter:junit-jupiter-api'
+    implementation 'org.junit.jupiter:junit-jupiter'
+    implementation 'com.github.fge:json-schema-validator:2.2.6'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.12.3'
+    implementation 'io.rest-assured:rest-assured:5.5.0'
+    implementation 'io.rest-assured:json-schema-validator:3.0.0'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine'
+    testImplementation 'org.junit.platform:junit-platform-suite-api:1.10.0'
+    testImplementation 'io.qameta.allure:allure-junit5:2.10.0'
+    compileOnly 'org.projectlombok:lombok:1.18.20'
+    annotationProcessor 'org.projectlombok:lombok:1.18.20'
+    implementation 'com.jcraft:jsch:0.1.55'
+    implementation 'org.postgresql:postgresql:42.6.0'
+}
+
+ext {
+    aspectjVersion = '1.9.5'
+    junitVersion = '5.9.3'
+    lombokVersion = '1.18.24'
+    cucumberJavaVersion = '7.12.1'
+    junitPlatformVersion = '1.9.3'
+    log4jVersion = '2.24.0'
+    allureVersion = '2.23.0'
+    aspectjVersion = '1.9.5'
+}
+
+dependencies {
+    implementation 'ru.alfabank.tests:bank-steps:4.0.23'
+    implementation 'com.codeborne:selenide:5.2.2'
+    implementation "org.slf4j:slf4j-api:2.0.0"
+    implementation 'io.qameta.allure:allure-cucumber7-jvm:2.19.0'
+    implementation 'org.slf4j:slf4j-simple:1.7.32'
+    implementation 'org.jsoup:jsoup:1.15.3'
+    implementation "org.apache.logging.log4j:log4j-api:${log4jVersion}"
+    implementation "org.apache.logging.log4j:log4j-core:${log4jVersion}"
+    implementation "org.projectlombok:lombok:${lombokVersion}"
+    annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+    implementation "org.aspectj:aspectjweaver:${aspectjVersion}"
+    implementation "org.aspectj:aspectjrt:${aspectjVersion}"
+    implementation "org.aspectj:aspectjtools:${aspectjVersion}"
+    testImplementation "org.junit.jupiter:junit-jupiter-api:${junitVersion}"
+    testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:${junitVersion}"
+    implementation "io.cucumber:cucumber-java:${cucumberJavaVersion}"
+    testImplementation "io.cucumber:cucumber-junit-platform-engine:${cucumberJavaVersion}"
+    implementation "org.junit.platform:junit-platform-suite-api:${junitPlatformVersion}"
+    implementation "org.junit.platform:junit-platform-suite:${junitPlatformVersion}"
+    implementation "org.junit.platform:junit-platform-engine:${junitPlatformVersion}"
+}
+
+
+sourceCompatibility = JavaVersion.VERSION_17
+targetCompatibility = JavaVersion.VERSION_17
+compileJava.options.encoding = 'UTF-8'
+compileTestJava.options.encoding = 'UTF-8'
+
+def resultsDirPath = "build/allure-results"
+
+def getTags() {
+    return (tag?.trim()) ? "-Dcucumber.filter.tags=${tag} and not @wip" : "-Dcucumber.filter.tags=not @wip"
+}
+
+
+test {
+    maxParallelForks = 1
+    forkEvery = 1
+    ignoreFailures = true
+    jvmArgs = ['-Xmx8192m',
+               "-Dprofile=${profile}",
+               '-Dselenide.pageLoadStrategy=none',
+               '-Dselenide.browser=ru.alfabank.tests.core.drivers.CustomDriverProvider',
+               '-Dgalen.browser.screenshots.fullPage=true',
+               '-Dgalen.browser.screenshots.fullPage.scrollWait=50',
+               getTags(),
+               "-Dbrowser=${browser}",
+               "-DremoteUrl=${remoteUrl}",
+               "-DbrowserVersion=${browserVersion}",
+               "-Dheight=${height}",
+               "-Dwidth=${width}",
+               "-DselenoidSessionName=${selenoidSessionName}"
+    ]
+
+    generateRunner.tags = (tag?.trim()) ? "${tag} and not @wip" : "not @wip"
+    testConfiguration {
+        selenoidSessionName="AIMYCHAT"
+    }
+
+    tasks.register('testDebug', Test) {
+        useJUnitPlatform()
+
+        jvmArgs "-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5005"
+        def cucumberTag = project.findProperty("tag")
+        if (cucumberTag) {
+            systemProperty "cucumber.filter.tags", cucumberTag
+        }
+        systemProperty "selenide.headless", "false"
+    }
+
+    reports {
+        html.required = false
+        junitXml.required = false
+    }
+    systemProperty 'allure.results.directory', resultsDirPath
+}
+
+allure {
+    adapter {
+        frameworks {
+            junit5 {
+                enabled = false
+            }
+        }
+    }
+}
